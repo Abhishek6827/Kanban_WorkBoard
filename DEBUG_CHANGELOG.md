@@ -15,3 +15,17 @@ This ledger tracks resolved bugs, verified root causes, modified files, and arch
   - Updated `Django==5.1.1` -> `Django==5.2.20` in `workboard/requirements.txt`.
 - **Invariants Established:**
   - When running `workboard` on Python 3.14+, `Django` must remain at `>=5.2.8` (currently pinned at `5.2.20` LTS) so `BaseContext.__copy__` and other template/context internals remain compatible with Python 3.14.
+
+---
+
+## 2026-12-30 — GitHub Pages URL `https://abhishek6827.github.io/kanban_workboard` Returning 404
+
+- **Symptom:** Opening `https://abhishek6827.github.io/kanban_workboard` (and the link sent in Telegram deploy alerts) returns `404 Not Found` from GitHub Pages.
+- **Root Cause:**
+  1. GitHub Pages project URLs are case-sensitive and match the repository name `Abhishek6827/Kanban_WorkBoard` (`https://abhishek6827.github.io/Kanban_WorkBoard/`).
+  2. `workboards/package.json` (`homepage`) and `.github/workflows/deploy.yml` (Telegram alert link) hardcoded lowercase `/kanban_workboard`, and `deploy.yml` used Telegram `parse_mode: "Markdown"`, which stripped `_` into `kanbanworkboard`.
+- **Fix Applied:**
+  - Updated `homepage` in `workboards/package.json` to `https://abhishek6827.github.io/Kanban_WorkBoard`.
+  - Updated `.github/workflows/deploy.yml` to use `steps.deployment.outputs.page_url || 'https://abhishek6827.github.io/Kanban_WorkBoard/'` with `parse_mode: "HTML"`.
+- **Invariants Established:**
+  - Always use the exact repository casing `/Kanban_WorkBoard/` in GitHub Pages URLs (`vite.config.js` `base`, `package.json` `homepage`, and CI notifications), and never send unescaped `_` URLs via Telegram legacy `Markdown` mode.

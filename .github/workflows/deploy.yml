@@ -61,19 +61,19 @@ jobs:
           fi
 
           MESSAGE=$(cat <<EOF
-          🚀 *Kanban Workboard Deploy Alert*
+          🚀 <b>Kanban Workboard Deploy Alert</b>
 
-          *Project:* ${{ github.repository }}
-          *Status:* $STATUS
-          *Commit:* \`${{ github.sha }}\`
-          *Branch:* \`${{ github.ref_name }}\`
+          <b>Project:</b> ${{ github.repository }}
+          <b>Status:</b> $STATUS
+          <b>Commit:</b> <code>${{ github.sha }}</code>
+          <b>Branch:</b> <code>${{ github.ref_name }}</code>
 
-          [View Kanban Workboard](https://abhishek6827.github.io/kanban_workboard/)
-          [View Build Logs](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+          <a href="${{ steps.deployment.outputs.page_url || 'https://abhishek6827.github.io/Kanban_WorkBoard/' }}">View Kanban Workboard</a>
+          <a href="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}">View Build Logs</a>
           EOF
           )
 
-          PAYLOAD=$(jq -n --arg chat_id "${{ secrets.TELEGRAM_CHAT_ID }}" --arg text "$MESSAGE" --arg parse_mode "Markdown" '{chat_id: $chat_id, text: $text, parse_mode: $parse_mode}')
+          PAYLOAD=$(jq -n --arg chat_id "${{ secrets.TELEGRAM_CHAT_ID }}" --arg text "$MESSAGE" --arg parse_mode "HTML" '{chat_id: $chat_id, text: $text, parse_mode: $parse_mode}')
 
           curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_BUILD_BOT_TOKEN }}/sendMessage" \
             -H "Content-Type: application/json" \
